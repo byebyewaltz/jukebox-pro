@@ -13,7 +13,7 @@ CREATE TABLE tracks (
   id serial PRIMARY KEY,
   name text NOT NULL,
   duration_ms integer NOT NULL
-);
+ );
 
 CREATE TABLE playlists (
   id serial PRIMARY KEY,

@@ -2,34 +2,30 @@ import express from "express";
 const router = express.Router();
 export default router;
 
-import bcrypt from "bcrypt";
-import { createUser, getUserByUsername } from "#db/queries/users";
+import { createUser, getUserByUsernameAndPassword } from "#db/queries/users";
+import requireBody from "#middleware/requireBody";
 import { createToken } from "#utils/jwt";
-import requireBody from "#middlewares/requireBody";
 
-router.post("/register", requireBody(["username", "password"]), async (req, res, next) => {
-  try {
+router.post(
+  "/register",
+  requireBody(["username", "password"]),
+  async (req, res) => {
     const { username, password } = req.body;
     const user = await createUser(username, password);
-    const token = createToken({ id: user.id });
+
+    const token = await createToken({ id: user.id });
     res.status(201).send(token);
-  } catch (err) {
-    next(err);
-  }
-});
+  },
+);
 
-router.post("/login", requireBody(["username", "password"]), async (req, res, next) => {
-  try {
+router.post(
+  "/login",
+  requireBody(["username", "password"]),
+  async (req, res) => {
     const { username, password } = req.body;
-    const user = await getUserByUsername(username);
-    if (!user) return res.status(401).send("Invalid credentials.");
-
-    const valid = await bcrypt.compare(password, user.password);
-    if (!valid) return res.status(401).send("Invalid credentials.");
-
-    const token = createToken({ id: user.id });
+    const user = await getUserByUsernameAndPassword(username, password);
+    if (!user) return res.status(401).send("Invalid username or password.");
+    const token = await createToken({ id: user.id });
     res.send(token);
-  } catch (err) {
-    next(err);
-  }
-});
+  },
+);
